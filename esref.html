@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Basit Video Oynatıcı</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      background: #0f0f0f;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #eee;
+    }
+
+    .video-container {
+      width: 90%;
+      max-width: 960px;
+      background: #1a1a1a;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.7);
+    }
+
+    video {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .controls {
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(to bottom, #222, #1a1a1a);
+    }
+
+    button {
+      background: #333;
+      color: white;
+      border: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      background: #555;
+      transform: scale(1.08);
+    }
+
+    .progress-container {
+      flex: 1;
+      height: 6px;
+      background: #444;
+      border-radius: 3px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .progress {
+      height: 100%;
+      width: 0%;
+      background: #e91e63;
+      border-radius: 3px;
+      transition: width 0.1s linear;
+    }
+
+    .time {
+      font-size: 0.9rem;
+      min-width: 100px;
+      text-align: center;
+    }
+
+    .volume-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="range"] {
+      accent-color: #e91e63;
+      width: 80px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="video-container">
+  <video id="video" poster="https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=800" preload="metadata">
+    <source src="Eşref Rüya 30 Bölüm Full izle.mp4" type="video/mp4">
+    <!-- Alternatif video dosyası ekleyebilirsin ↓ -->
+    <!-- <source src="videolarim/ilan.mp4" type="video/mp4"> -->
+    Tarayıcınız video etiketini desteklemiyor.
+  </video>
+
+  <div class="controls">
+    <button id="playPauseBtn">▶</button>
+    
+    <div class="time" id="currentTime">00:00</div>
+    
+    <div class="progress-container" id="progressContainer">
+      <div class="progress" id="progress"></div>
+    </div>
+    
+    <div class="time" id="duration">00:00</div>
+
+    <div class="volume-container">
+      <button id="muteBtn">🔊</button>
+      <input type="range" id="volume" min="0" max="1" step="0.01" value="1">
+    </div>
+
+    <button id="fullscreenBtn">⛶</button>
+  </div>
+</div>
+
+<script>
+  const video = document.getElementById('video');
+  const playPauseBtn = document.getElementById('playPauseBtn');
+  const progress = document.getElementById('progress');
+  const progressContainer = document.getElementById('progressContainer');
+  const currentTimeEl = document.getElementById('currentTime');
+  const durationEl = document.getElementById('duration');
+  const muteBtn = document.getElementById('muteBtn');
+  const volumeSlider = document.getElementById('volume');
+  const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+  // Oynat / Duraklat
+  playPauseBtn.addEventListener('click', () => {
+    if (video.paused) {
+      video.play();
+      playPauseBtn.textContent = '⏸';
+    } else {
+      video.pause();
+      playPauseBtn.textContent = '▶';
+    }
+  });
+
+  // Zaman güncelleme
+  video.addEventListener('timeupdate', () => {
+    const percent = (video.currentTime / video.duration) * 100;
+    progress.style.width = percent + '%';
+
+    currentTimeEl.textContent = formatTime(video.currentTime);
+  });
+
+  video.addEventListener('loadedmetadata', () => {
+    durationEl.textContent = formatTime(video.duration);
+  });
+
+  // İlerleme çubuğuna tıklama
+  progressContainer.addEventListener('click', (e) => {
+    const rect = progressContainer.getBoundingClientRect();
+    const pos = (e.clientX - rect.left) / rect.width;
+    video.currentTime = pos * video.duration;
+  });
+
+  // Ses kontrolü
+  volumeSlider.addEventListener('input', () => {
+    video.volume = volumeSlider.value;
+    muteBtn.textContent = video.volume === 0 ? '🔇' : '🔊';
+  });
+
+  muteBtn.addEventListener('click', () => {
+    if (video.muted || video.volume === 0) {
+      video.muted = false;
+      video.volume = volumeSlider.value || 1;
+      muteBtn.textContent = '🔊';
+    } else {
+      video.muted = true;
+      muteBtn.textContent = '🔇';
+    }
+  });
+
+  // Tam ekran
+  fullscreenBtn.addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      video.requestFullscreen?.() || video.webkitRequestFullscreen?.();
+    } else {
+      document.exitFullscreen?.() || document.webkitExitFullscreen?.();
+    }
+  });
+
+  // Zaman formatlama
+  function formatTime(seconds) {
+    const min = Math.floor(seconds / 60);
+    const sec = Math.floor(seconds % 60);
+    return `${min.toString().padStart(2,'0')}:${sec.toString().padStart(2,'0')}`;
+  }
+
+  // Video bittiğinde butonu güncelle
+  video.addEventListener('ended', () => {
+    playPauseBtn.textContent = '▶';
+  });
+</script>
+
+</body>
+</html>
